@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    container_name: lab8-app
+    ports:
+      - "3000:3000"
+    environment:
+      MODE: docker-compose
+      MONGO_URL: mongodb://db:27017/lab6
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mongo:7
+    container_name: lab8-db
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mongo_data:
