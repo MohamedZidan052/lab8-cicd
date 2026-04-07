@@ -43,6 +43,14 @@ async function connectWithRetry() {
   }
 }
 
+async function ensureTeaTask() {
+  await Task.updateOne(
+    { id: 7 },
+    { $setOnInsert: { id: 7, name: 'Tea', status: 'pending' } },
+    { upsert: true }
+  );
+}
+
 app.get('/', (req, res) => {
   res.json({
     app: 'CISC 886 Lab 8',
@@ -62,7 +70,9 @@ app.get('/tasks', async (req, res) => {
   }
 });
 
-connectWithRetry().then(() => {
+connectWithRetry().then(async () => {
+  await ensureTeaTask();
+
   app.listen(PORT, () => {
     console.log('--------------------------------------------------');
     console.log('  CISC 886 Lab 8 — App started');
